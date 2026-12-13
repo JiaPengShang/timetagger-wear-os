@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" width="920" height="480" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563"/>
+    </marker>
+  </defs>
+  <rect width="920" height="480" fill="#ffffff"/>
+
+  <text x="20" y="36" font-size="22" font-weight="700" fill="#111827">Keeping the app, tile and watch face in sync</text>
+  <text x="20" y="58" font-size="14" fill="#6b7280">One writer (the repository) and lightweight readers in other processes</text>
+
+  <!-- Groups -->
+  <rect x="15" y="76" width="280" height="390" rx="12" fill="#f8fafc" stroke="#e5e7eb"/>
+  <text x="30" y="98" font-size="12" font-weight="700" fill="#6b7280" letter-spacing="0.5">APP · MAIN PROCESS</text>
+  <rect x="320" y="76" width="280" height="390" rx="12" fill="#f8fafc" stroke="#e5e7eb"/>
+  <text x="335" y="98" font-size="12" font-weight="700" fill="#6b7280" letter-spacing="0.5">SHARED STATE</text>
+  <rect x="625" y="76" width="280" height="200" rx="12" fill="#f8fafc" stroke="#e5e7eb"/>
+  <text x="640" y="98" font-size="12" font-weight="700" fill="#6b7280" letter-spacing="0.5">OTHER PROCESSES</text>
+
+  <!-- Column A: app -->
+  <g font-size="15">
+    <rect x="30" y="110" width="250" height="56" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+    <text x="45" y="134" font-weight="700" fill="#111827">Compose UI</text>
+    <text x="45" y="154" font-size="13" fill="#6b7280">MainActivity, history, planning</text>
+
+    <rect x="30" y="200" width="250" height="56" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+    <text x="45" y="224" font-weight="700" fill="#111827">TimeTrackerViewModel</text>
+    <text x="45" y="244" font-size="13" fill="#6b7280">UI state and user actions</text>
+
+    <rect x="30" y="290" width="250" height="56" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="45" y="314" font-weight="700" fill="#111827">TimeTrackerService</text>
+    <text x="45" y="334" font-size="13" fill="#6b7280">Foreground service, break timer</text>
+
+    <rect x="30" y="380" width="250" height="70" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+    <text x="45" y="404" font-weight="700" fill="#111827">Domain managers</text>
+    <text x="45" y="424" font-size="13" fill="#6b7280">TaskManager: priorities and queue</text>
+    <text x="45" y="441" font-size="13" fill="#6b7280">DailyReset / Log: midnight split, logs</text>
+  </g>
+  <g stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M 155 166 L 155 198"/>
+    <path d="M 155 256 L 155 288"/>
+    <path d="M 155 346 L 155 378"/>
+  </g>
+
+  <!-- Column B: shared state -->
+  <g font-size="15">
+    <rect x="335" y="110" width="250" height="56" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.5"/>
+    <text x="350" y="134" font-weight="700" fill="#111827" font-family="ui-monospace, Menlo, Consolas, monospace">current_task.txt</text>
+    <text x="350" y="154" font-size="13" fill="#6b7280">One-line snapshot: priority|tag|rest</text>
+
+    <rect x="335" y="200" width="250" height="56" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+    <text x="350" y="224" font-weight="700" fill="#111827">TaskDataProvider</text>
+    <text x="350" y="244" font-size="13" fill="#6b7280">Exported ContentProvider</text>
+
+    <rect x="335" y="290" width="250" height="56" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+    <text x="350" y="314" font-weight="700" fill="#111827">TimeTrackerRepository</text>
+    <text x="350" y="334" font-size="13" fill="#6b7280">Single writer, cached reads</text>
+
+    <rect x="335" y="380" width="250" height="56" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+    <text x="350" y="404" font-weight="700" fill="#111827">SharedPreferences</text>
+    <text x="350" y="424" font-size="13" fill="#6b7280">Task events as JSON, one list per day</text>
+  </g>
+  <g stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <!-- service -> repository -->
+    <path d="M 280 318 L 333 318"/>
+    <!-- repository -> prefs -->
+    <path d="M 460 346 L 460 378"/>
+    <!-- repository -> snapshot (left side) -->
+    <path d="M 335 304 L 312 304 L 312 128 L 333 128"/>
+    <!-- provider reads snapshot -->
+    <path d="M 460 200 L 460 168"/>
+  </g>
+  <text x="304" y="219" font-size="12" fill="#b45309" font-weight="600" text-anchor="middle" transform="rotate(-90 304 216)">sync on change</text>
+
+  <!-- Column C: other processes -->
+  <g font-size="15">
+    <rect x="640" y="110" width="250" height="56" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+    <text x="655" y="134" font-weight="700" fill="#111827">Tile</text>
+    <text x="655" y="154" font-size="13" fill="#6b7280">TimeTagTileService, :tile process</text>
+
+    <rect x="640" y="200" width="250" height="56" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+    <text x="655" y="224" font-weight="700" fill="#111827">Watch face</text>
+    <text x="655" y="244" font-size="13" fill="#6b7280">Separate APK, CurrentTaskReader</text>
+  </g>
+  <g stroke="#4b5563" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+    <path d="M 638 138 L 587 138"/>
+    <path d="M 638 228 L 587 228"/>
+  </g>
+  <text x="612" y="130" font-size="12" fill="#4b5563" text-anchor="middle">read</text>
+  <text x="612" y="220" font-size="12" fill="#4b5563" text-anchor="middle">query</text>
+
+  <!-- Note -->
+  <g font-size="13" fill="#374151">
+    <text x="640" y="310" font-weight="700" fill="#111827" font-size="14">Why a snapshot file?</text>
+    <text x="640" y="334">The tile runs in its own :tile process</text>
+    <text x="640" y="353">and the watch face ships as a separate</text>
+    <text x="640" y="372">APK, so neither can share the app's</text>
+    <text x="640" y="391">in-memory state. After every change the</text>
+    <text x="640" y="410">repository rewrites a one-line snapshot.</text>
+    <text x="640" y="429">The tile reads it directly; the watch</text>
+    <text x="640" y="448">face reads it through the provider.</text>
+  </g>
+</svg>

@@ -1,0 +1,369 @@
+package com.timetagger.wear.presentation
+
+import androidx.wear.protolayout.ActionBuilders
+import androidx.wear.protolayout.ColorBuilders.argb
+import androidx.wear.protolayout.DimensionBuilders.dp
+import androidx.wear.protolayout.DimensionBuilders.expand
+import androidx.wear.protolayout.DimensionBuilders.sp
+import androidx.wear.protolayout.DimensionBuilders.wrap
+import androidx.wear.protolayout.LayoutElementBuilders.*
+import androidx.wear.protolayout.ModifiersBuilders
+import androidx.wear.protolayout.ModifiersBuilders.Background
+import androidx.wear.protolayout.ModifiersBuilders.Clickable
+import androidx.wear.protolayout.ModifiersBuilders.Corner
+import androidx.wear.protolayout.ModifiersBuilders.Padding
+import androidx.wear.protolayout.ResourceBuilders
+import androidx.wear.tiles.RequestBuilders
+import androidx.wear.tiles.TileBuilders
+import androidx.wear.tiles.TileService
+import androidx.wear.protolayout.TimelineBuilders
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
+import java.util.*
+
+class TimeTagTileService : TileService() {
+
+    // Read file directly to avoid initialization latency
+    private fun getCurrentTask(): com.timetagger.wear.data.model.CurrentTask {
+        return try {
+            val file = java.io.File(applicationContext.filesDir, "current_task.txt")
+            if (!file.exists()) {
+                return com.timetagger.wear.data.model.CurrentTask.empty()
+            }
+            
+            val data = file.readText()
+            if (data.isEmpty()) {
+                return com.timetagger.wear.data.model.CurrentTask.empty()
+            }
+            
+            val parts = data.split("|")
+            if (parts.size < 2) {
+                return com.timetagger.wear.data.model.CurrentTask.empty()
+            }
+            
+            val priority = parts[0].toIntOrNull() ?: -1
+            val tag = parts.getOrNull(1) ?: ""
+            val restTime = parts.getOrNull(2)?.toLongOrNull() ?: 0L
+            
+            com.timetagger.wear.data.model.CurrentTask(priority, tag, restTime)
+        } catch (_: Exception) {
+            com.timetagger.wear.data.model.CurrentTask.empty()
+        }
+    }
+
+    // Priority config
+    private data class PriorityConfig(
+        val color: Int,
+        val labelPrimary: String,
+        val labelSecondary: String
+    )
+
+    private val priorityConfigs = mapOf(
+        1 to PriorityConfig(0xFF42A5F5.toInt(), "Core", "Core"),
+        2 to PriorityConfig(0xFFFFCA28.toInt(), "Urgent", "Urgent")
+    )
+
+    override fun onTileRequest(requestParams: RequestBuilders.TileRequest): ListenableFuture<TileBuilders.Tile> {
+        return try {
+            // Get current time
+            val cal = Calendar.getInstance()
+            val timeStr = String.format("%02d:%02d", cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE))
+            
+            // Get current task
+            val currentTask = getCurrentTask()
+            val lastTag = currentTask.tag
+            val lastPriority = currentTask.priority
+
+            val root = tileLayout(timeStr, lastTag, lastPriority)
+
+            val tile = TileBuilders.Tile.Builder()
+                .setResourcesVersion(RES_VERSION)
+                .setFreshnessIntervalMillis(60_000)
+                .setTileTimeline(
+                    TimelineBuilders.Timeline.Builder()
+                        .addTimelineEntry(
+                            TimelineBuilders.TimelineEntry.Builder()
+                                .setLayout(
+                                    Layout.Builder()
+                                        .setRoot(root)
+                                        .build()
+                                )
+                                .build()
+                        )
+                        .build()
+                )
+                .build()
+
+            Futures.immediateFuture(tile)
+        } catch (_: Exception) {
+            // Return simple tile
+            try {
+                val simpleTile = TileBuilders.Tile.Builder()
+                    .setResourcesVersion(RES_VERSION)
+                    .setFreshnessIntervalMillis(60_000)
+                    .setTileTimeline(
+                        TimelineBuilders.Timeline.Builder()
+                            .addTimelineEntry(
+                                TimelineBuilders.TimelineEntry.Builder()
+                                    .setLayout(
+                                        Layout.Builder()
+                                            .setRoot(createDefaultTile())
+                                            .build()
+                                    )
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .build()
+                Futures.immediateFuture(simpleTile)
+            } catch (_: Exception) {
+                // Fallback
+                Futures.immediateFuture(TileBuilders.Tile.Builder()
+                    .setResourcesVersion(RES_VERSION)
+                    .build())
+            }
+        }
+    }
+
+    override fun onTileResourcesRequest(requestParams: RequestBuilders.ResourcesRequest): ListenableFuture<ResourceBuilders.Resources> {
+        return try {
+            val res = ResourceBuilders.Resources.Builder()
+                .setVersion(RES_VERSION)
+                .build()
+            Futures.immediateFuture(res)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            val defaultRes = ResourceBuilders.Resources.Builder()
+                .setVersion(RES_VERSION)
+                .build()
+            Futures.immediateFuture(defaultRes)
+        }
+    }
+
+    private fun tileLayout(timeStr: String, lastTag: String, priority: Int): LayoutElement {
+        val clickable = Clickable.Builder()
+            .setId("open_app")
+            .setOnClick(
+                ActionBuilders.LaunchAction.Builder()
+                    .setAndroidActivity(
+                        ActionBuilders.AndroidActivity.Builder()
+                            .setClassName(MainActivity::class.java.name)
+                            .setPackageName(applicationContext.packageName)
+                            .build()
+                    )
+                    .build()
+            )
+            .build()
+
+        // Time text
+        val timeText = Text.Builder()
+            .setText(timeStr)
+            .setFontStyle(
+                FontStyle.Builder()
+                    .setSize(sp(36f))
+                    .setWeight(FONT_WEIGHT_BOLD)
+                    .setColor(argb(0xFFFFFFFF.toInt()))
+                    .build()
+            )
+            .build()
+
+        val column = Column.Builder()
+            .setWidth(expand())
+            .setHeight(expand())
+            .setHorizontalAlignment(HORIZONTAL_ALIGN_CENTER)
+            .addContent(timeText)
+            .addContent(Spacer.Builder().setHeight(dp(8f)).build())
+
+        if (lastTag.isNotEmpty() && priority >= 0) {
+            // Show task
+            val config = priorityConfigs[priority]
+            if (config != null) {
+                // Priority label
+                val priorityLabel = createPriorityLabel(priority, config)
+                column.addContent(priorityLabel)
+                column.addContent(Spacer.Builder().setHeight(dp(6f)).build())
+
+                // Task name
+                val taskText = Text.Builder()
+                    .setText(lastTag)
+                    .setMaxLines(2)
+                    .setFontStyle(
+                        FontStyle.Builder()
+                            .setSize(sp(14f))
+                            .setColor(argb(0xFFFFFFFF.toInt()))
+                            .build()
+                    )
+                    .build()
+                column.addContent(taskText)
+            }
+        } else {
+            // No task
+            val hintText = Text.Builder()
+                .setText("Tap to start")
+                .setFontStyle(
+                    FontStyle.Builder()
+                        .setSize(sp(14f))
+                        .setColor(argb(0xFF888888.toInt()))
+                        .build()
+                )
+                .build()
+            column.addContent(hintText)
+        }
+
+        return Box.Builder()
+            .setWidth(expand())
+            .setHeight(expand())
+            .setModifiers(
+                ModifiersBuilders.Modifiers.Builder()
+                    .setClickable(clickable)
+                    .setPadding(
+                        Padding.Builder()
+                            .setAll(dp(12f))
+                            .build()
+                    )
+                    .setBackground(
+                        Background.Builder()
+                            .setColor(argb(0xFF000000.toInt()))
+                            .build()
+                    )
+                    .build()
+            )
+            .addContent(column.build())
+            .build()
+    }
+
+    private fun createPriorityLabel(priority: Int, config: PriorityConfig): LayoutElement {
+        // P label
+        val pLabel = Text.Builder()
+            .setText("P$priority")
+            .setFontStyle(
+                FontStyle.Builder()
+                    .setSize(sp(11f))
+                    .setWeight(FONT_WEIGHT_BOLD)
+                    .setColor(argb(0xFFFFFFFF.toInt()))
+                    .build()
+            )
+            .build()
+
+        // Primary label
+        val cnLabel = Text.Builder()
+            .setText(config.labelPrimary)
+            .setFontStyle(
+                FontStyle.Builder()
+                    .setSize(sp(10f))
+                    .setColor(argb(0xFFFFFFFF.toInt()))
+                    .build()
+            )
+            .build()
+
+        // Secondary label
+        val enLabel = Text.Builder()
+            .setText(config.labelSecondary)
+            .setFontStyle(
+                FontStyle.Builder()
+                    .setSize(sp(9f))
+                    .setColor(argb(0xFFEEEEEE.toInt()))
+                    .build()
+            )
+            .build()
+
+        // Label row
+        val labelRow = Row.Builder()
+            .setWidth(wrap())
+            .setHeight(wrap())
+            .setVerticalAlignment(VERTICAL_ALIGN_CENTER)
+            .addContent(pLabel)
+            .addContent(Spacer.Builder().setWidth(dp(6f)).build())
+            .addContent(
+                Column.Builder()
+                    .setWidth(wrap())
+                    .setHeight(wrap())
+                    .addContent(cnLabel)
+                    .addContent(enLabel)
+                    .build()
+            )
+            .build()
+
+        // Background container
+        return Box.Builder()
+            .setWidth(wrap())
+            .setHeight(wrap())
+            .setModifiers(
+                ModifiersBuilders.Modifiers.Builder()
+                    .setPadding(
+                        Padding.Builder()
+                            .setStart(dp(8f))
+                            .setEnd(dp(8f))
+                            .setTop(dp(4f))
+                            .setBottom(dp(4f))
+                            .build()
+                    )
+                    .setBackground(
+                        Background.Builder()
+                            .setColor(argb(config.color))
+                            .setCorner(
+                                Corner.Builder()
+                                    .setRadius(dp(12f))
+                                    .build()
+                            )
+                            .build()
+                    )
+                    .build()
+            )
+            .addContent(labelRow)
+            .build()
+    }
+
+    private fun createDefaultTile(): LayoutElement {
+        val clickable = Clickable.Builder()
+            .setId("open_app")
+            .setOnClick(
+                ActionBuilders.LaunchAction.Builder()
+                    .setAndroidActivity(
+                        ActionBuilders.AndroidActivity.Builder()
+                            .setClassName(MainActivity::class.java.name)
+                            .setPackageName(applicationContext.packageName)
+                            .build()
+                    )
+                    .build()
+            )
+            .build()
+
+        val text = Text.Builder()
+            .setText("Tap to open")
+            .setFontStyle(
+                FontStyle.Builder()
+                    .setSize(sp(16f))
+                    .setColor(argb(0xFFFFFFFF.toInt()))
+                    .build()
+            )
+            .build()
+
+        return Box.Builder()
+            .setWidth(expand())
+            .setHeight(expand())
+            .setModifiers(
+                ModifiersBuilders.Modifiers.Builder()
+                    .setClickable(clickable)
+                    .setBackground(
+                        Background.Builder()
+                            .setColor(argb(0xFF000000.toInt()))
+                            .build()
+                    )
+                    .build()
+            )
+            .addContent(
+                Column.Builder()
+                    .setWidth(expand())
+                    .setHeight(expand())
+                    .setHorizontalAlignment(HORIZONTAL_ALIGN_CENTER)
+                    .addContent(text)
+                    .build()
+            )
+            .build()
+    }
+
+    companion object {
+        private const val RES_VERSION = "1"
+    }
+}

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <rect width="920" height="520" fill="#ffffff"/>
+
+  <!-- Watch -->
+  <circle cx="230" cy="260" r="196" fill="#2f3237"/>
+  <circle cx="230" cy="260" r="180" fill="#5b6068"/>
+  <circle cx="230" cy="260" r="172" fill="#000000"/>
+
+  <!-- Ring: P1 (blue, 330-90 deg), P2 (yellow, 90-210 deg), Break (grey, 210-330 deg) -->
+  <g fill="none" stroke-width="22" stroke-linecap="round">
+    <path d="M 359.6 199.6 A 143 143 0 0 1 242.5 402.5" stroke="#42A5F5"/>
+    <path d="M 217.5 402.5 A 143 143 0 0 1 100.4 199.6" stroke="#FFCA28"/>
+    <path d="M 112.9 178.0 A 143 143 0 0 1 347.1 178.0" stroke="#78909C"/>
+  </g>
+
+  <!-- Centre content -->
+  <text x="230" y="232" font-size="46" font-weight="700" fill="#f3f4f6" text-anchor="middle">21:53</text>
+  <circle cx="230" cy="262" r="5" fill="#42A5F5"/>
+  <text x="230" y="294" font-size="20" font-weight="500" fill="#f3f4f6" text-anchor="middle">Reading</text>
+
+  <!-- Swipe hint -->
+  <g stroke="#9ca3af" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M 286 318 L 176 318"/>
+    <path d="M 186 311 L 176 318 L 186 325"/>
+  </g>
+
+  <!-- Badges on the watch -->
+  <g font-size="15" font-weight="700" text-anchor="middle">
+    <circle cx="354" cy="332" r="14" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+    <text x="354" y="337" fill="#111827">1</text>
+    <circle cx="106" cy="332" r="14" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+    <text x="106" y="337" fill="#111827">2</text>
+    <circle cx="230" cy="117" r="14" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+    <text x="230" y="122" fill="#111827">3</text>
+    <circle cx="316" cy="200" r="14" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+    <text x="316" y="205" fill="#111827">4</text>
+    <circle cx="300" cy="318" r="14" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+    <text x="300" y="323" fill="#111827">5</text>
+  </g>
+
+  <!-- Legend -->
+  <text x="470" y="62" font-size="24" font-weight="700" fill="#111827">One-tap time tracking</text>
+  <text x="470" y="86" font-size="14" fill="#6b7280">Main screen interactions (round Wear OS display)</text>
+
+  <g font-size="15">
+    <!-- 1 -->
+    <circle cx="484" cy="128" r="13" fill="#111827"/>
+    <text x="484" y="133" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+    <rect x="508" y="117" width="14" height="14" rx="3" fill="#42A5F5"/>
+    <text x="530" y="129" font-weight="700" fill="#111827">Core task (P1)</text>
+    <text x="508" y="152" fill="#4b5563">Tap the blue arc and say the task name.</text>
+
+    <!-- 2 -->
+    <circle cx="484" cy="196" r="13" fill="#111827"/>
+    <text x="484" y="201" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+    <rect x="508" y="185" width="14" height="14" rx="3" fill="#FFCA28"/>
+    <text x="530" y="197" font-weight="700" fill="#111827">Urgent task (P2)</text>
+    <text x="508" y="220" fill="#4b5563">Tap the yellow arc. Core outranks Urgent: a higher-</text>
+    <text x="508" y="240" fill="#4b5563">priority task interrupts, anything else is queued.</text>
+
+    <!-- 3 -->
+    <circle cx="484" cy="284" r="13" fill="#111827"/>
+    <text x="484" y="289" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+    <rect x="508" y="273" width="14" height="14" rx="3" fill="#78909C"/>
+    <text x="530" y="285" font-weight="700" fill="#111827">Five-minute break</text>
+    <text x="508" y="308" fill="#4b5563">Tap the grey arc. An exact alarm vibrates when it</text>
+    <text x="508" y="328" fill="#4b5563">ends, and the break is logged against the task.</text>
+
+    <!-- 4 -->
+    <circle cx="484" cy="372" r="13" fill="#111827"/>
+    <text x="484" y="377" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+    <text x="508" y="377" font-weight="700" fill="#111827">Clock</text>
+    <text x="508" y="400" fill="#4b5563">Tap for today's timeline; long-press for the queue.</text>
+
+    <!-- 5 -->
+    <circle cx="484" cy="444" r="13" fill="#111827"/>
+    <text x="484" y="449" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+    <text x="508" y="449" font-weight="700" fill="#111827">Current task</text>
+    <text x="508" y="472" fill="#4b5563">Swipe left to finish it; long-press to rename by</text>
+    <text x="508" y="492" fill="#4b5563">voice. The next queued task is then offered.</text>
+  </g>
+</svg>
